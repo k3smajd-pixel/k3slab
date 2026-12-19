@@ -1,0 +1,10 @@
+---
+- name: Install K3s systemd service
+  ansible.builtin.template:
+    src: k3s.service.j2
+    dest: "{{ k3s_service_unit }}"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  notify: Reload systemd

@@ -1,0 +1,11 @@
+---
+# K3s server defaults
+
+k3s_binary: /srv/k3s/bin/k3s
+k3s_config_file: /srv/k3s/config/config.yaml
+k3s_data_dir: /srv/k3s
+
+k3s_service_name: k3s
+k3s_service_unit: /etc/systemd/system/k3s.service
+
+k3s_required_mount: srv-k3s.mount

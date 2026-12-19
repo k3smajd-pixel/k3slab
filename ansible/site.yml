@@ -38,3 +38,4 @@
 
   roles:
     - host_prepare
+    - k3s_server

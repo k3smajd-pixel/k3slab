@@ -1,0 +1,3 @@
+---
+- name: Configure K3s systemd service
+  ansible.builtin.import_tasks: service.yml

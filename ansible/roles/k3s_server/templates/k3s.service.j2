@@ -1,0 +1,27 @@
+[Unit]
+Description=K3s Kubernetes Server
+Documentation=https://docs.k3s.io/
+Wants=network-online.target
+After=network-online.target
+Requires={{ k3s_required_mount }}
+After={{ k3s_required_mount }}
+
+[Service]
+Type=notify
+Delegate=yes
+KillMode=process
+Restart=always
+RestartSec=5
+LimitNOFILE=1048576
+LimitNPROC=infinity
+LimitCORE=infinity
+TasksMax=infinity
+TimeoutStartSec=0
+
+ExecStartPre=/sbin/modprobe overlay
+ExecStartPre=/sbin/modprobe br_netfilter
+ExecStartPre=/sbin/modprobe vxlan
+ExecStart={{ k3s_binary }} server --config {{ k3s_config_file }}
+
+[Install]
+WantedBy=multi-user.target
