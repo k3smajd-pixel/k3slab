@@ -1,0 +1,9 @@
+---
+- name: Verify K3s storage
+  ansible.builtin.import_tasks: storage.yml
+
+- name: Configure required kernel modules
+  ansible.builtin.import_tasks: modules.yml
+
+- name: Configure K3s network sysctls
+  ansible.builtin.import_tasks: sysctl.yml

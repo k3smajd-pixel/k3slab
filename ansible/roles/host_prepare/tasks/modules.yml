@@ -1,0 +1,18 @@
+---
+- name: Configure persistent K3s kernel modules
+  ansible.builtin.copy:
+    src: k3s-modules.conf
+    dest: /etc/modules-load.d/k3s.conf
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+
+- name: Load required K3s kernel modules
+  ansible.builtin.command:
+    argv:
+      - /sbin/modprobe
+      - "{{ item }}"
+  loop: "{{ k3s_required_kernel_modules }}"
+  changed_when: false
+  become: true

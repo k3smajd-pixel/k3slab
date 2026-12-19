@@ -1,0 +1,16 @@
+---
+# K3s host preparation defaults
+
+k3s_data_mount: /srv/k3s
+k3s_data_device: /dev/disk/by-uuid/1083db85-5187-430c-9efe-5552305a699b
+k3s_data_fstype: xfs
+
+k3s_required_kernel_modules:
+  - overlay
+  - br_netfilter
+  - vxlan
+
+k3s_sysctl_settings:
+  net.ipv4.ip_forward: "1"
+  net.bridge.bridge-nf-call-iptables: "1"
+  net.bridge.bridge-nf-call-ip6tables: "1"

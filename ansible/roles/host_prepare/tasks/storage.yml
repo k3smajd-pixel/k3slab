@@ -1,0 +1,19 @@
+---
+- name: Verify K3s data mount
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/findmnt
+      - --noheadings
+      - --output
+      - SOURCE,FSTYPE,OPTIONS
+      - /srv/k3s
+  register: k3s_storage_mount
+  changed_when: false
+  failed_when: >
+    k3s_storage_mount.rc != 0 or
+    ' xfs ' not in (' ' ~ k3s_storage_mount.stdout ~ ' ') or
+    not (k3s_storage_mount.stdout.split()[-1] is search('(^|,)rw(,|$)'))
+
+- name: Display K3s storage mount
+  ansible.builtin.debug:
+    var: k3s_storage_mount.stdout

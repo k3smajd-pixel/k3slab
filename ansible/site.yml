@@ -31,3 +31,10 @@
     - name: Display K3s version
       ansible.builtin.debug:
         var: k3s_version.stdout
+
+- name: Prepare K3s host
+  hosts: k3s_servers
+  gather_facts: false
+
+  roles:
+    - host_prepare
