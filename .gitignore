@@ -1,0 +1,32 @@
+# Secrets and credentials
+*.secret
+*.secrets
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+*.kubeconfig
+kubeconfig
+vault-password*
+.env
+.env.*
+
+# Ansible
+*.retry
+*.log
+.ansible/
+__pycache__/
+*.pyc
+
+# Terraform, if added later
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# Editors and temporary files
+*~
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
