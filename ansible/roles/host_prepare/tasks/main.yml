@@ -7,3 +7,8 @@
 
 - name: Configure K3s network sysctls
   ansible.builtin.import_tasks: sysctl.yml
+
+- name: Configure K3s firewall rules
+  ansible.builtin.import_tasks: firewall.yml
+  tags:
+    - k3s_firewall

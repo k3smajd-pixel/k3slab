@@ -14,3 +14,12 @@ k3s_sysctl_settings:
   net.ipv4.ip_forward: "1"
   net.bridge.bridge-nf-call-iptables: "1"
   net.bridge.bridge-nf-call-ip6tables: "1"
+
+# K3s firewall rules
+k3s_ufw_rules:
+  - port: "6443"
+    source: "10.42.0.0/16"
+    comment: "K3s API from pods"
+  - port: "10250"
+    source: "10.42.0.0/16"
+    comment: "Kubelet API from pods"
