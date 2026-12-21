@@ -30,3 +30,11 @@ envoy:
 
 nodeinit:
   enabled: false
+
+# Hubble observability
+hubble:
+  enabled: true
+  relay:
+    enabled: true
+  ui:
+    enabled: true
