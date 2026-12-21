@@ -4,14 +4,14 @@ Single-node Kubernetes laboratory running on MX Linux.
 
 ## Architecture
 
-- Kubernetes distribution: K3s
+- Kubernetes distribution: K3s (`v1.36.8+k3s1`)
 - Host: MX Linux 25.3
 - Runtime: containerd (provided by K3s)
-- CNI: Cilium
+- CNI: Cilium (`1.20.6`)
 - Tunneling: VXLAN
 - kube-proxy: Disabled; replaced by Cilium
-- Observability: Hubble
-- GitOps: Flux CD
+- Observability: Hubble (planned)
+- GitOps: Flux CD (`v2.10.2`)
 - Host automation: Ansible
 - Source control: Git
 
@@ -34,19 +34,21 @@ The MX Linux root filesystem runs in RAM. Host configuration changes must be pre
 
 - `ansible/`: Host provisioning and automation.
 - `cluster/`: Kubernetes infrastructure and applications.
-- `cluster/infrastructure/cilium/`: Cilium configuration.
-- `cluster/infrastructure/hubble/`: Hubble configuration.
-- `cluster/infrastructure/monitoring/`: Monitoring components.
+- `cluster/flux-system/`: Flux controller manifests and Git synchronization configuration.
+- `cluster/infrastructure/cilium/`: Cilium Helm configuration.
+- `cluster/infrastructure/hubble/`: Reserved for Hubble configuration.
+- `cluster/infrastructure/monitoring/`: Reserved for monitoring components.
 - `cluster/clusters/mx1/`: Cluster-specific Flux configuration.
 - `cluster/apps/`: Applications deployed through GitOps.
 
 ## Deployment Principles
 
 1. Ansible manages the Linux host and K3s installation.
-2. Flux CD reconciles Kubernetes resources from Git.
+2. Flux CD reconciles Kubernetes resources from Git when synchronization is enabled.
 3. Secrets must not be committed in plaintext.
 4. Cluster data and backups remain on `/srv/k3s`.
 5. Kubernetes services should not be exposed to the LAN unless explicitly configured.
+6. Infrastructure changes must be reviewed before Flux reconciliation is enabled.
 
 ## Current Status
 
@@ -54,11 +56,15 @@ The MX Linux root filesystem runs in RAM. Host configuration changes must be pre
 - [x] K3s binary downloaded
 - [x] K3s air-gap image archive downloaded
 - [x] K3s configuration prepared
-- [x] Git repository initialized
-- [x] Initial directory structure created
-- [ ] Ansible installed and verified
-- [ ] K3s systemd service configured
-- [ ] K3s control plane started
-- [ ] Cilium installed
-- [ ] Hubble enabled
-- [ ] Flux CD bootstrapped
+- [x] K3s systemd service configured
+- [x] K3s control plane running
+- [x] Cilium installed and running
+- [x] Flux CLI installed
+- [x] Flux controllers installed and healthy
+- [x] Flux GitOps manifests created and locally validated
+- [x] GitOps configuration committed locally
+- [ ] Hubble enabled and verified
+- [ ] GitOps commits pushed to GitHub
+- [ ] Flux Git synchronization enabled and verified
+- [ ] Applications deployed through GitOps
+- [ ] Ansible automation fully verified
