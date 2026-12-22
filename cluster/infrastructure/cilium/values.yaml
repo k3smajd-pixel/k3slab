@@ -38,3 +38,6 @@ hubble:
     enabled: true
   ui:
     enabled: true
+    service:
+      type: NodePort
+      nodePort: 31235
