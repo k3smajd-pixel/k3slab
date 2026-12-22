@@ -32,6 +32,10 @@ gatewayAPI:
   enabled: true
   enableAlpn: true
   enableAppProtocol: true
+  hostNetwork:
+    enabled: true
+    nodes:
+      matchLabels: {}
 
 ingressController:
   enabled: false
