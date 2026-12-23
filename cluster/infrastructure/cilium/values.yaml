@@ -27,6 +27,8 @@ operator:
 
 envoy:
   enabled: true
+envoyConfig:
+  enabled: true
 
 gatewayAPI:
   enabled: true
