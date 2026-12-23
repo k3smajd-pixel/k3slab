@@ -24,9 +24,15 @@ operator:
     override: "quay.io/cilium/operator-generic:v1.20.6"
     useDigest: false
   replicas: 1
-
 envoy:
   enabled: true
+  securityContext:
+    capabilities:
+      envoy:
+        - NET_ADMIN
+        - SYS_ADMIN
+        - NET_BIND_SERVICE
+      keepCapNetBindService: true
 envoyConfig:
   enabled: true
 
