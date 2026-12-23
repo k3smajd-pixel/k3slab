@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - gateway-api.yaml
   - cilium.yaml
+  - gateway.yaml
