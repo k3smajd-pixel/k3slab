@@ -20,3 +20,10 @@ k3s_default_local_storage_path: "/srv/k3s/volumes"
 k3s_disabled_components:
   - traefik
   - servicelb
+
+# K3s offline installation assets
+k3s_binary_source: /srv/k3s/downloads/k3s
+k3s_binary_sha256: "6f549a6b19f92a3626de9490ac63ae5286504e42de05aca58de85a7d95ac0ae8"
+
+k3s_airgap_image_archive: /srv/k3s/agent/images/k3s-airgap-images-amd64.tar.zst
+k3s_airgap_image_archive_sha256: "f4d8b877350eac327e5851826317efc9e884339d558bc842d28a112f4230b3e6"

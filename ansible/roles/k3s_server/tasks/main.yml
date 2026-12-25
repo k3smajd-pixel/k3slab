@@ -1,4 +1,10 @@
 ---
+- name: Verify K3s offline assets
+  ansible.builtin.import_tasks: assets.yml
+
+- name: Manage K3s server binary
+  ansible.builtin.import_tasks: binary.yml
+
 - name: Configure K3s server configuration
   ansible.builtin.import_tasks: config.yml
 

@@ -1,0 +1,29 @@
+---
+- name: Verify K3s offline binary
+  ansible.builtin.stat:
+    path: "{{ k3s_binary_source }}"
+    checksum_algorithm: sha256
+  register: k3s_binary_source_stat
+
+- name: Validate K3s offline binary
+  ansible.builtin.assert:
+    that:
+      - k3s_binary_source_stat.stat.exists
+      - k3s_binary_source_stat.stat.isreg
+      - k3s_binary_source_stat.stat.executable
+      - k3s_binary_source_stat.stat.checksum == k3s_binary_sha256
+    fail_msg: "K3s offline binary is missing or its SHA-256 checksum is invalid."
+
+- name: Verify K3s air-gap image archive
+  ansible.builtin.stat:
+    path: "{{ k3s_airgap_image_archive }}"
+    checksum_algorithm: sha256
+  register: k3s_airgap_archive_stat
+
+- name: Validate K3s air-gap image archive
+  ansible.builtin.assert:
+    that:
+      - k3s_airgap_archive_stat.stat.exists
+      - k3s_airgap_archive_stat.stat.isreg
+      - k3s_airgap_archive_stat.stat.checksum == k3s_airgap_image_archive_sha256
+    fail_msg: "K3s air-gap image archive is missing or its SHA-256 checksum is invalid."
