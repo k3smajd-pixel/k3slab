@@ -1,19 +1,22 @@
 ---
 - name: Ensure required K3s UFW rules are present
   ansible.builtin.command:
-    argv:
-      - ufw
-      - allow
-      - from
-      - "{{ item.source }}"
-      - to
-      - any
-      - port
-      - "{{ item.port }}"
-      - proto
-      - tcp
-      - comment
-      - "{{ item.comment }}"
+    argv: >-
+      {{
+        [
+          'ufw', 'allow',
+          'from', item.source,
+          'to', 'any',
+          'port', item.port,
+          'proto', 'tcp'
+        ]
+        +
+        (
+          ['comment', item.comment]
+          if item.comment is defined
+          else []
+        )
+      }}
   become: true
   loop: "{{ k3s_ufw_rules }}"
   register: ufw_rule_result
