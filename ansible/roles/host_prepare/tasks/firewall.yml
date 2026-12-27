@@ -1,5 +1,5 @@
 ---
-- name: Ensure required K3s UFW rules are present
+- name: Ensure required host UFW rules are present
   ansible.builtin.command:
     argv: >-
       {{
@@ -18,7 +18,7 @@
         )
       }}
   become: true
-  loop: "{{ k3s_ufw_rules }}"
+  loop: "{{ k3s_ufw_rules + ssh_ufw_rules }}"
   register: ufw_rule_result
   changed_when: "'Rule added' in ufw_rule_result.stdout"
   failed_when: ufw_rule_result.rc != 0

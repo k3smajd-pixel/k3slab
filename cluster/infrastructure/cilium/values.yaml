@@ -59,5 +59,4 @@ hubble:
   ui:
     enabled: true
     service:
-      type: NodePort
-      nodePort: 31235
+      type: ClusterIP
