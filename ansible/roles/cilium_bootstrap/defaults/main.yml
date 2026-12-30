@@ -1,0 +1,35 @@
+---
+# One-time Cilium install for a fresh cluster.
+#
+# K3s runs with flannel-backend: none, so pods have no network until Cilium
+# is installed, and Flux cannot start to install it. This role installs
+# Cilium once, from offline assets, with the same values.yaml Flux uses.
+# Flux's HelmRelease then adopts the release. When Cilium is already
+# present, the role changes nothing.
+
+cilium_bootstrap_enabled: true
+
+# Helm, from the offline tarball (official checksum from get.helm.sh)
+cilium_helm_version: v4.2.4
+cilium_helm_archive: "/srv/k3s/downloads/helm-{{ cilium_helm_version }}-linux-amd64.tar.gz"
+cilium_helm_archive_sha256: "c306b46f719b0a4da32d0f78ee21bf90ce8d602f15b22ab753f0674d1670a7f3"
+cilium_helm_extract_dir: "/srv/k3s/downloads/helm-{{ cilium_helm_version }}"
+cilium_helm_binary: /srv/k3s/bin/helm
+
+# Cilium chart, from the offline archive (official digest from helm.cilium.io)
+cilium_chart_version: "1.20.6"
+cilium_chart_archive: "/srv/k3s/downloads/cilium-{{ cilium_chart_version }}.tgz"
+cilium_chart_archive_sha256: "f7039072dc5b78e038aa6327deb37f6e74f9a0a659b9a2113e9616aab750d46a"
+
+# Must match cluster/infrastructure/cilium/helmrelease.yaml
+cilium_release_name: cilium
+cilium_namespace: kube-system
+cilium_values_file: /srv/k3s/git/cluster/infrastructure/cilium/values.yaml
+
+# Gateway API CRDs from Git. Cilium's operator requires them at startup
+# (gatewayAPI.enabled), and Flux is not running yet to install them.
+cilium_gateway_api_kustomization: /srv/k3s/git/cluster/infrastructure/gateway-api
+
+cilium_k3s_binary: "{{ k3s_binary | default('/srv/k3s/bin/k3s') }}"
+cilium_kubeconfig: /etc/rancher/k3s/k3s.yaml
+cilium_install_timeout: 15m

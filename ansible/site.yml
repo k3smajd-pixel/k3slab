@@ -39,3 +39,5 @@
   roles:
     - host_prepare
     - k3s_server
+    # Installs Cilium only when it is missing (fresh cluster); then Flux owns it.
+    - cilium_bootstrap

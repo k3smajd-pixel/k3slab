@@ -1,0 +1,141 @@
+---
+- name: Verify offline Helm archive
+  ansible.builtin.stat:
+    path: "{{ cilium_helm_archive }}"
+    checksum_algorithm: sha256
+  register: cilium_helm_archive_stat
+
+- name: Validate offline Helm archive
+  ansible.builtin.assert:
+    that:
+      - cilium_helm_archive_stat.stat.exists
+      - cilium_helm_archive_stat.stat.checksum == cilium_helm_archive_sha256
+    fail_msg: "Helm archive {{ cilium_helm_archive }} is missing or its SHA-256 checksum is invalid."
+
+- name: Verify offline Cilium chart
+  ansible.builtin.stat:
+    path: "{{ cilium_chart_archive }}"
+    checksum_algorithm: sha256
+  register: cilium_chart_archive_stat
+
+- name: Validate offline Cilium chart
+  ansible.builtin.assert:
+    that:
+      - cilium_chart_archive_stat.stat.exists
+      - cilium_chart_archive_stat.stat.checksum == cilium_chart_archive_sha256
+    fail_msg: "Cilium chart {{ cilium_chart_archive }} is missing or its SHA-256 checksum is invalid."
+
+- name: Verify Cilium values file from Git
+  ansible.builtin.stat:
+    path: "{{ cilium_values_file }}"
+  register: cilium_values_stat
+
+- name: Validate Cilium values file
+  ansible.builtin.assert:
+    that:
+      - cilium_values_stat.stat.exists
+    fail_msg: "{{ cilium_values_file }} not found. Clone the k3slab repository to /srv/k3s/git first."
+
+- name: Create Helm extraction directory
+  ansible.builtin.file:
+    path: "{{ cilium_helm_extract_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Extract Helm from verified archive
+  ansible.builtin.unarchive:
+    src: "{{ cilium_helm_archive }}"
+    dest: "{{ cilium_helm_extract_dir }}"
+    remote_src: true
+    creates: "{{ cilium_helm_extract_dir }}/linux-amd64/helm"
+  # In check mode the directory above was not created yet.
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Install Helm binary
+  ansible.builtin.copy:
+    src: "{{ cilium_helm_extract_dir }}/linux-amd64/helm"
+    dest: "{{ cilium_helm_binary }}"
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+  # In check mode the archive was not extracted, so the source may not exist yet.
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Wait for the K3s API to be ready
+  ansible.builtin.command:
+    argv:
+      - "{{ cilium_k3s_binary }}"
+      - kubectl
+      - get
+      - --raw
+      - /readyz
+  register: cilium_k3s_ready
+  until: cilium_k3s_ready.rc == 0
+  retries: 30
+  delay: 10
+  changed_when: false
+  check_mode: false
+  become: true
+
+- name: Check whether Cilium is already installed
+  ansible.builtin.command:
+    argv:
+      - "{{ cilium_k3s_binary }}"
+      - kubectl
+      - --namespace
+      - "{{ cilium_namespace }}"
+      - get
+      - daemonset
+      - cilium
+      - --ignore-not-found
+      - --output
+      - name
+  register: cilium_daemonset
+  changed_when: false
+  check_mode: false
+  become: true
+
+- name: Report Cilium state
+  ansible.builtin.debug:
+    msg: >-
+      {{ 'Cilium is present; leaving it to Flux.'
+         if cilium_daemonset.stdout | length > 0
+         else 'Cilium is missing; installing it once so Flux can start.' }}
+
+- name: Apply Gateway API CRDs from Git before Cilium (Flux adopts them afterwards)
+  ansible.builtin.command:
+    argv:
+      - "{{ cilium_k3s_binary }}"
+      - kubectl
+      - apply
+      - --server-side
+      - --kustomize
+      - "{{ cilium_gateway_api_kustomization }}"
+  when:
+    - cilium_bootstrap_enabled | bool
+    - cilium_daemonset.stdout | length == 0
+  become: true
+
+- name: Install Cilium once (Flux adopts the release afterwards)
+  ansible.builtin.command:
+    argv:
+      - "{{ cilium_helm_binary }}"
+      - upgrade
+      - --install
+      - "{{ cilium_release_name }}"
+      - "{{ cilium_chart_archive }}"
+      - --namespace
+      - "{{ cilium_namespace }}"
+      - --values
+      - "{{ cilium_values_file }}"
+      - --kubeconfig
+      - "{{ cilium_kubeconfig }}"
+      - --wait
+      - --timeout
+      - "{{ cilium_install_timeout }}"
+  when:
+    - cilium_bootstrap_enabled | bool
+    - cilium_daemonset.stdout | length == 0
+  become: true
