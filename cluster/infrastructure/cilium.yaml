@@ -9,6 +9,9 @@ spec:
   interval: 10m
   path: ./cluster/infrastructure/cilium
   prune: true
+  wait: true
+  timeout: 10m
+  retryInterval: 1m
   sourceRef:
     kind: GitRepository
     name: flux-system

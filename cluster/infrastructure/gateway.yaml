@@ -9,6 +9,9 @@ spec:
   interval: 10m
   path: ./cluster/infrastructure/gateway
   prune: true
+  wait: true
+  timeout: 5m
+  retryInterval: 1m
   sourceRef:
     kind: GitRepository
     name: flux-system

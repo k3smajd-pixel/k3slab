@@ -7,6 +7,11 @@ spec:
   interval: 10m
   path: ./cluster/infrastructure
   prune: true
+  # Ready only when gateway-api, cilium and gateway are all Ready,
+  # so that apps (dependsOn infrastructure) really waits for them.
+  wait: true
+  timeout: 15m
+  retryInterval: 1m
   sourceRef:
     kind: GitRepository
     name: flux-system
