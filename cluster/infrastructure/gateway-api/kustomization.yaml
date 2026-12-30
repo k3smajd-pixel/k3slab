@@ -1,13 +1,16 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
+# Gateway API v1.6.3, standard channel, vendored unchanged from:
+# https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.3/standard-install.yaml
+# sha256 356c2b8e286a964dc20995435659ad1095386329974793af10bbfe3eff977fe5
+#
+# Contains the 10 Gateway API CRDs (all served at v1, which is what
+# Cilium 1.20 requires) and the safe-upgrades ValidatingAdmissionPolicy,
+# which blocks experimental-channel or pre-v1.5 CRDs from replacing these.
+#
+# To upgrade: replace standard-install.yaml with the new release's file,
+# update the version and checksum above, and check Cilium's supported
+# Gateway API version first.
 resources:
-  - crds/gateway.networking.k8s.io_gatewayclasses.yaml
-  - crds/gateway.networking.k8s.io_gateways.yaml
-  - crds/gateway.networking.k8s.io_httproutes.yaml
-  - crds/gateway.networking.k8s.io_referencegrants.yaml
-  - crds/gateway.networking.k8s.io_tcproutes.yaml
-  - crds/gateway.networking.k8s.io_udproutes.yaml
-  - crds/gateway.networking.k8s.io_grpcroutes.yaml
-  - crds/gateway.networking.k8s.io_backendtlspolicies.yaml
-  - crds/gateway.networking.k8s.io_tlsroutes.yaml
+  - standard-install.yaml

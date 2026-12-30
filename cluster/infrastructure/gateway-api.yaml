@@ -6,7 +6,9 @@ metadata:
 spec:
   interval: 10m
   path: ./cluster/infrastructure/gateway-api
-  prune: true
+  # Never let Flux delete these CRDs: deleting a CRD deletes every
+  # Gateway and route of that type with it.
+  prune: false
   wait: true
   timeout: 5m
   retryInterval: 1m
