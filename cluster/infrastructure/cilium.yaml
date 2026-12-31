@@ -10,7 +10,7 @@ spec:
   path: ./cluster/infrastructure/cilium
   prune: true
   wait: true
-  timeout: 10m
+  timeout: 12m  # longer than the HelmRelease's 10m, shorter than infrastructure's 15m
   retryInterval: 1m
   sourceRef:
     kind: GitRepository

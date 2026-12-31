@@ -17,20 +17,29 @@
         cmd: findmnt -n -o SOURCE,FSTYPE,OPTIONS /srv/k3s
       register: k3s_mount
       changed_when: false
+      check_mode: false  # read-only; also run it in --check
 
     - name: Display K3s mount
       ansible.builtin.debug:
         var: k3s_mount.stdout
+
+    # On a fresh host the binary is not there yet: k3s_server installs it later.
+    - name: Look for K3s binary
+      ansible.builtin.stat:
+        path: /srv/k3s/bin/k3s
+      register: k3s_binary_stat
 
     - name: Check K3s binary
       ansible.builtin.command:
         cmd: /srv/k3s/bin/k3s --version
       register: k3s_version
       changed_when: false
+      check_mode: false  # read-only; also run it in --check
+      when: k3s_binary_stat.stat.exists
 
     - name: Display K3s version
       ansible.builtin.debug:
-        var: k3s_version.stdout
+        msg: "{{ k3s_version.stdout if k3s_binary_stat.stat.exists else 'not installed yet' }}"
 
 - name: Prepare K3s host
   hosts: k3s_servers

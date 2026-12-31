@@ -5,6 +5,8 @@ metadata:
   namespace: flux-system
 spec:
   interval: 30m
+  # Helm's default is 5m; a Cilium rollout took longer once (failed revision 7).
+  timeout: 10m
   suspend: false
   releaseName: cilium
   targetNamespace: kube-system
