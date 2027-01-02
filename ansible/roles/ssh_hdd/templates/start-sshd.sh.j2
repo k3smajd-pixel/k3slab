@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+
+# Start the HDD-based SSH server in a private mount namespace.
+exec /usr/bin/unshare --mount --propagation private /bin/sh -c '
+    set -eu
+
+    /usr/bin/mount --bind \
+        {{ ssh_hdd_root }}/server/usr/lib/openssh \
+        /usr/lib/openssh
+
+    /usr/bin/mount --bind \
+        {{ ssh_hdd_root }}/account-db/passwd /etc/passwd
+
+    /usr/bin/mount --bind \
+        {{ ssh_hdd_root }}/account-db/group /etc/group
+
+    export LD_LIBRARY_PATH={{ ssh_hdd_root }}/server/usr/lib/x86_64-linux-gnu
+
+    exec {{ ssh_hdd_root }}/server/usr/sbin/sshd \
+        -D -e -f {{ ssh_hdd_root }}/config/sshd_config
+'

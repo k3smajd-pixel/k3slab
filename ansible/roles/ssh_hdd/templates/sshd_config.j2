@@ -1,0 +1,28 @@
+Port {{ ssh_hdd_port }}
+AddressFamily inet
+ListenAddress {{ ssh_hdd_listen_address }}
+
+HostKey {{ ssh_hdd_root }}/host-keys/ssh_host_ed25519_key
+PidFile /run/sshd-hdd.pid
+
+PermitRootLogin no
+AllowUsers {{ ssh_hdd_allowed_user }}
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+AuthorizedKeysFile {{ ssh_hdd_root }}/config/authorized_keys
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+UsePAM no
+
+PermitTTY yes
+X11Forwarding no
+AllowTcpForwarding no
+AllowAgentForwarding no
+PermitTunnel no
+
+Subsystem sftp {{ ssh_hdd_root }}/server/usr/lib/openssh/sftp-server
+
+StrictModes yes
+UseDNS no
+PrintMotd no
+LogLevel VERBOSE

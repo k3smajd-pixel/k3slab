@@ -1,0 +1,11 @@
+---
+- name: Reload systemd for HDD SSH
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  become: true
+
+- name: Restart HDD SSH
+  ansible.builtin.systemd_service:
+    name: "{{ ssh_hdd_service_name }}"
+    state: restarted
+  become: true

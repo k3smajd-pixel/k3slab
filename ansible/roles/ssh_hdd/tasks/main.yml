@@ -1,0 +1,60 @@
+---
+- name: Ensure SSH configuration directory exists
+  ansible.builtin.file:
+    path: "{{ ssh_hdd_root }}/config"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Ensure SSH binary directory exists
+  ansible.builtin.file:
+    path: "{{ ssh_hdd_root }}/bin"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Install HDD SSH configuration
+  ansible.builtin.template:
+    src: sshd_config.j2
+    dest: "{{ ssh_hdd_root }}/config/sshd_config"
+    owner: root
+    group: root
+    mode: "0600"
+  become: true
+  notify: Restart HDD SSH
+
+- name: Install HDD SSH startup script
+  ansible.builtin.template:
+    src: start-sshd.sh.j2
+    dest: "{{ ssh_hdd_root }}/bin/start-sshd.sh"
+    owner: root
+    group: root
+    mode: "0700"
+  become: true
+  notify: Restart HDD SSH
+
+- name: Install HDD SSH systemd service
+  ansible.builtin.template:
+    src: ssh-hdd.service.j2
+    dest: "{{ ssh_hdd_service_unit }}"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  notify:
+    - Reload systemd for HDD SSH
+    - Restart HDD SSH
+
+- name: Apply pending systemd reload
+  ansible.builtin.meta: flush_handlers
+
+- name: Ensure HDD SSH service is enabled and running
+  ansible.builtin.systemd_service:
+    name: "{{ ssh_hdd_service_name }}"
+    enabled: true
+    state: started
+  become: true

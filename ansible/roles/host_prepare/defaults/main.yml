@@ -26,4 +26,7 @@ k3s_ufw_rules:
   - port: "4244"
     source: "10.42.0.0/16"
 # SSH firewall rule
-ssh_ufw_rules: []
+ssh_ufw_rules:
+  - port: "22"
+    source: "192.168.1.0/24"
+    comment: "HDD SSH from LAN"

@@ -1,0 +1,7 @@
+---
+ssh_hdd_root: /srv/k3s/ssh
+ssh_hdd_port: 22
+ssh_hdd_listen_address: "0.0.0.0"
+ssh_hdd_allowed_user: demo
+ssh_hdd_service_name: ssh-hdd.service
+ssh_hdd_service_unit: /etc/systemd/system/ssh-hdd.service

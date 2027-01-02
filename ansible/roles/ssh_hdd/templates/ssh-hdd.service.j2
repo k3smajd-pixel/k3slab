@@ -1,0 +1,17 @@
+[Unit]
+Description=HDD-based SSH Server
+Wants=network-online.target
+After=network-online.target
+Requires=srv-k3s.mount
+After=srv-k3s.mount
+
+[Service]
+Type=simple
+ExecStart={{ ssh_hdd_root }}/bin/start-sshd.sh
+Restart=always
+RestartSec=5
+KillMode=control-group
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target
