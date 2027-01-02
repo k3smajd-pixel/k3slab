@@ -16,6 +16,9 @@ spec:
         app: ollama
     spec:
       terminationGracePeriodSeconds: 60
+      securityContext:
+        supplementalGroups:
+          - 992
       containers:
         - name: ollama
           image: ollama/ollama:0.40.26
@@ -55,7 +58,13 @@ spec:
           volumeMounts:
             - name: ollama-models
               mountPath: /root/.ollama
+            - name: intel-render
+              mountPath: /dev/dri/renderD128
       volumes:
         - name: ollama-models
           persistentVolumeClaim:
             claimName: ollama-models
+        - name: intel-render
+          hostPath:
+            path: /dev/dri/renderD128
+            type: CharDevice
